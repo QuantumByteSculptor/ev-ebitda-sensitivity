@@ -6,9 +6,8 @@ from decimal import Decimal, DecimalException
 from pathlib import Path
 
 
-SECTOR = "US Advertising (positive-EBITDA firms)"
+DEFAULT_SECTOR = ("Machinery", Decimal("16.22"))
 SNAPSHOT_DATE = "January 2026"
-BENCHMARK = Decimal("12.00")
 SOURCE_URL = "https://pages.stern.nyu.edu/adamodar/New_Home_Page/datafile/vebitda.html"
 
 
@@ -41,6 +40,16 @@ def adjustment_input(value):
     return name.strip(), decimal_input(amount)
 
 
+def sector_input(value):
+    name, separator, multiple = value.partition("=")
+    if not separator or not name.strip() or not name.isprintable():
+        raise argparse.ArgumentTypeError("expected a single-line NAME=MULTIPLE")
+    benchmark = decimal_input(multiple)
+    if benchmark <= 0:
+        raise argparse.ArgumentTypeError("the sector multiple must be positive")
+    return name.strip(), benchmark
+
+
 def print_table(header, rows):
     widths = [max(map(len, column)) for column in zip(header, *rows)]
     for row in (header, *rows):
@@ -58,18 +67,23 @@ def main(argv=None):
     parser.add_argument("--adjustment", type=adjustment_input, action="append",
                         default=[], metavar="NAME=AMOUNT",
                         help="illustrative signed adjustment in USD millions, repeatable")
+    parser.add_argument("--sector", type=sector_input, default=DEFAULT_SECTOR,
+                        metavar="NAME=MULTIPLE",
+                        help="sector row and positive-EBITDA US multiple from the January 2026 snapshot "
+                             "(default: Machinery=16.22)")
     parser.add_argument("--multiple-step", type=decimal_input, default=Decimal("1"),
                         help="spacing for two rows on each side of the benchmark (default: 1)")
     parser.add_argument("--debt-step", type=decimal_input, default=Decimal("15"),
                         help="spacing for one column on each side of base net debt (default: 15 USDm)")
     parser.add_argument("--csv", type=Path, help="write the sensitivity table to this CSV path")
     args = parser.parse_args(argv)
+    sector, benchmark = args.sector
 
     if args.ebitda <= 0:
         parser.error("--ebitda must be positive")
     if args.gross_debt < 0 or args.cash < 0:
         parser.error("--gross-debt and --cash must be nonnegative")
-    if not 0 < args.multiple_step < BENCHMARK / 2:
+    if not 0 < args.multiple_step < benchmark / 2:
         parser.error("--multiple-step must be positive and smaller than half the benchmark")
     if args.debt_step <= 0:
         parser.error("--debt-step must be positive")
@@ -79,7 +93,7 @@ def main(argv=None):
         base_net_debt = calculate_net_debt(
             args.gross_debt, args.cash, (amount for _, amount in adjustments)
         )
-        multiples = [BENCHMARK + offset * args.multiple_step for offset in range(-2, 3)]
+        multiples = [benchmark + offset * args.multiple_step for offset in range(-2, 3)]
         net_debts = [base_net_debt + offset * args.debt_step for offset in range(-1, 2)]
         if len(set(multiples)) != 5 or len(set(net_debts)) != 3:
             parser.error("scenario steps are too small to produce distinct values")
@@ -104,7 +118,7 @@ def main(argv=None):
         except OSError as error:
             parser.exit(1, f"Could not write CSV: {error}\n")
 
-    print(f"Sector benchmark: {BENCHMARK}x EV/EBITDA, {SECTOR}")
+    print(f"Sector benchmark: {benchmark:f}x EV/EBITDA, US {sector} (positive-EBITDA firms)")
     print(f"Source: Aswath Damodaran, NYU Stern, {SNAPSHOT_DATE} snapshot")
     print(SOURCE_URL)
     print(f"Target EBITDA (illustrative): {args.ebitda:f} USDm")
