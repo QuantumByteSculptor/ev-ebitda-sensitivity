@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EV/EBITDA Sensitivity</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="dashboard.css">
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell brand">
+      <img src="icon.png" alt="" width="42" height="42">
+      <span>EV/EBITDA Sensitivity</span>
+      <a id="source" target="_blank" rel="noopener noreferrer">NYU Stern</a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="heading">
+      <h1>Implied equity value</h1>
+      <p>Explore how entry EV/EBITDA and net debt affect implied equity value.</p>
+    </div>
+    <div class="workspace">
+      <form class="card inputs" id="inputs">
+        <h2>Assumptions</h2>
+        <label for="sector">US sector · positive EBITDA</label>
+        <select id="sector"></select>
+        <label for="ebitda">Target EBITDA <span>USDm</span></label>
+        <input id="ebitda" type="number" step="any" value="10" required>
+
+        <fieldset>
+          <legend>Net debt bridge</legend>
+          <div class="field-pair">
+            <div>
+              <label for="grossDebt">Gross debt <small>Illustrative</small></label>
+              <input id="grossDebt" type="number" min="0" step="any" value="30" required>
+            </div>
+            <div>
+              <label for="cash">Cash deducted <small>Illustrative</small></label>
+              <input id="cash" type="number" min="0" step="any" value="22" required>
+            </div>
+          </div>
+          <div id="adjustments"></div>
+          <button class="text-button" type="button" id="add-adjustment">+ Add adjustment</button>
+          <div class="bridge-total">
+            <span>Net debt <small>Illustrative</small></span>
+            <output id="net-debt">—</output>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Scenario spacing</legend>
+          <div class="field-pair">
+            <div>
+              <label for="multipleStep">Multiple step <span>×</span></label>
+              <input id="multipleStep" type="number" step="any" value="1" required>
+            </div>
+            <div>
+              <label for="debtStep">Net debt step <span>USDm</span></label>
+              <input id="debtStep" type="number" step="any" value="15" required>
+            </div>
+          </div>
+        </fieldset>
+        <button class="text-button reset" type="reset">Reset example</button>
+      </form>
+
+      <section class="card results" aria-labelledby="results-title">
+        <div class="metrics">
+          <div>
+            <span>Sector benchmark</span>
+            <strong id="benchmark">—</strong>
+          </div>
+          <div>
+            <span>Base enterprise value · USDm</span>
+            <strong id="enterprise-value">—</strong>
+          </div>
+          <div class="base-metric">
+            <span>Base implied equity value · USDm</span>
+            <strong id="equity-value">—</strong>
+          </div>
+        </div>
+        <div class="results-heading">
+          <div>
+            <h2 id="results-title">Sensitivity grid</h2>
+            <p>Implied equity value in USD millions</p>
+          </div>
+          <button type="button" id="download" disabled>Download CSV</button>
+        </div>
+        <p id="status" role="status">Loading the benchmark snapshot…</p>
+        <div class="table-wrap">
+          <table id="grid" aria-label="Implied equity value in USD millions by entry multiple and net debt"></table>
+        </div>
+        <div class="grid-note">
+          <span><i></i>Base scenario</span>
+          <span>Negative net debt represents net cash.</span>
+        </div>
+        <div class="method">
+          <strong>Enterprise value − net debt = implied equity value</strong>
+          <p>Enterprise value equals entry EV/EBITDA × target EBITDA. All outputs are illustrative.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <template id="adjustment-template">
+    <div class="adjustment">
+      <label></label>
+      <small>Illustrative</small>
+      <input type="number" step="any" required>
+      <button type="button" title="Remove adjustment">×</button>
+    </div>
+  </template>
+</body>
+</html>

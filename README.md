@@ -79,3 +79,67 @@ columns are in USD millions.
 ```sh
 python3 -m unittest -v
 ```
+
+## Local dashboard
+
+On macOS 13 or later with Python 3.8 or later and the Xcode Command Line
+Tools installed, build the launcher from the project directory.
+
+```sh
+bash macos/build.sh
+```
+
+Double-click the resulting **EV-EBITDA Dashboard.app** in the project folder.
+The launcher checks that its Python interpreter can run. It looks in the
+project's `.venv`, the launch environment's `PATH`, and standard macOS
+installation locations.
+
+To select an interpreter explicitly, pass its absolute path at build time.
+For pyenv, use `pyenv which python3`. With a Conda environment activated,
+use `command -v python3`.
+
+```sh
+EV_EBITDA_PYTHON="$(command -v python3)" bash macos/build.sh
+```
+
+You can also run the dashboard in your browser from the project directory.
+
+```sh
+python3 dashboard.py
+```
+
+Open the printed local URL. The dashboard loads the worked example and lets
+you edit the EBITDA, net debt bridge, sector and scenario spacing, then download
+the resulting grid as CSV. It uses the same standard-library calculations as
+the CLI. Press Ctrl+C in the terminal to stop the server when launched this way.
+
+## Research note
+
+[From Enterprise Value to Equity Value](research/ev-ebitda-sensitivity.pdf)
+uses the January 2026 NYU Stern benchmarks as scenario inputs for the
+same illustrative acquisition.
+
+- With USD 10m of EBITDA, a 1.00× higher entry multiple offsets USD 10m
+  of additional net debt. The combinations 15.22× with zero net debt,
+  16.22× with USD 10m of net debt, and 17.22× with USD 20m of net debt
+  each give USD 152.20m of implied equity value.
+- Holding the target and bridge fixed, base implied equity is USD 110.00m
+  for Advertising, USD 152.20m for Machinery, and USD 234.80m for Software
+  (System & Application). The range within each grid is USD 70m.
+- At USD 150m of net debt and USD 10m of EBITDA, the implied equity residual
+  crosses zero at 15.00×. The threshold follows from the assumed bridge.
+
+The replication compares 405 cells across 27 scenarios with independent
+rational arithmetic and checks that terminal and dashboard CSV exports match
+byte for byte. Run it with the standard library.
+
+```sh
+python3 research/replicate.py
+```
+
+To rebuild the figures and the PDF, install the separate research dependencies.
+
+```sh
+python3 -m pip install -r research/requirements.txt
+python3 research/build.py
+```

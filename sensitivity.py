@@ -23,6 +23,28 @@ def calculate_net_debt(gross_debt, cash, adjustments):
     return gross_debt - cash + sum(adjustments)
 
 
+def sensitivity_grid(ebitda, benchmark, base_net_debt, multiple_step, debt_step):
+    multiples = [benchmark + offset * multiple_step for offset in range(-2, 3)]
+    net_debts = [base_net_debt + offset * debt_step for offset in range(-1, 2)]
+    if len(set(multiples)) != 5 or len(set(net_debts)) != 3:
+        raise ValueError("scenario steps are too small to produce distinct values")
+    rows = []
+    for multiple in multiples:
+        ev = enterprise_value(multiple, ebitda)
+        rows.append([format(multiple, "f")] + [
+            format(equity_value(ev, net_debt), "f") for net_debt in net_debts
+        ])
+    return [format(net_debt, "f") for net_debt in net_debts], rows
+
+
+def write_csv(output, debt_labels, rows):
+    writer = csv.writer(output)
+    writer.writerow(["entry_ev_ebitda"] + [
+        f"net_debt_usdm={label}" for label in debt_labels
+    ])
+    writer.writerows(rows)
+
+
 def decimal_input(value):
     try:
         number = Decimal(value)
@@ -93,28 +115,18 @@ def main(argv=None):
         base_net_debt = calculate_net_debt(
             args.gross_debt, args.cash, (amount for _, amount in adjustments)
         )
-        multiples = [benchmark + offset * args.multiple_step for offset in range(-2, 3)]
-        net_debts = [base_net_debt + offset * args.debt_step for offset in range(-1, 2)]
-        if len(set(multiples)) != 5 or len(set(net_debts)) != 3:
-            parser.error("scenario steps are too small to produce distinct values")
-        rows = []
-        for multiple in multiples:
-            ev = enterprise_value(multiple, args.ebitda)
-            rows.append([format(multiple, "f")] + [
-                format(equity_value(ev, net_debt), "f") for net_debt in net_debts
-            ])
+        debt_labels, rows = sensitivity_grid(
+            args.ebitda, benchmark, base_net_debt, args.multiple_step, args.debt_step
+        )
     except DecimalException:
         parser.error("input magnitudes exceed the supported decimal range")
+    except ValueError as error:
+        parser.error(str(error))
 
-    debt_labels = [format(net_debt, "f") for net_debt in net_debts]
     if args.csv:
         try:
             with args.csv.open("w", encoding="utf-8", newline="") as output:
-                writer = csv.writer(output)
-                writer.writerow(["entry_ev_ebitda"] + [
-                    f"net_debt_usdm={label}" for label in debt_labels
-                ])
-                writer.writerows(rows)
+                write_csv(output, debt_labels, rows)
         except OSError as error:
             parser.exit(1, f"Could not write CSV: {error}\n")
 
