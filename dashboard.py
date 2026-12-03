@@ -4,7 +4,7 @@ import argparse
 import io
 import json
 import sys
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -43,6 +43,25 @@ def parse_amount(inputs, key, label):
     return value
 
 
+def solve_target(inputs, ebitda, base_net_debt, base_ev):
+    if inputs.get("equityTarget") in ("", None):
+        return None
+    try:
+        target = parse_amount(inputs, "equityTarget", "Equity amount")
+    except ValueError as error:
+        return {"error": str(error)}
+    with localcontext() as context:
+        context.prec = 60
+        required_ev = target + base_net_debt
+        multiple = format(required_ev / ebitda, ".6f")
+        return {
+            "multiple": "0" if Decimal(multiple).is_zero() else multiple,
+            "rounded": Decimal(multiple) * ebitda != required_ev,
+            "positiveMultiple": required_ev > 0,
+            "netDebt": format(base_ev - target, "f"),
+        }
+
+
 def calculate(inputs):
     if not isinstance(inputs, dict):
         raise ValueError("Expected scenario inputs.")
@@ -69,12 +88,20 @@ def calculate(inputs):
     if debt_step <= 0:
         raise ValueError("The net debt step must be positive.")
     base_net_debt = calculate_net_debt(gross_debt, cash, adjustments)
+    base_ev = enterprise_value(benchmark, ebitda)
     debts, rows = sensitivity_grid(ebitda, benchmark, base_net_debt, multiple_step, debt_step)
+    multiple_effects = [enterprise_value(Decimal(row[0]), ebitda) - base_ev for row in rows]
+    debt_effects = [base_net_debt - Decimal(debt) for debt in debts]
     return {
         "benchmark": format(benchmark, "f"),
-        "enterpriseValue": format(enterprise_value(benchmark, ebitda), "f"),
+        "enterpriseValue": format(base_ev, "f"),
         "debts": debts,
         "rows": rows,
+        "multipleEffects": [format(value, "f") for value in multiple_effects],
+        "debtEffects": [format(value, "f") for value in debt_effects],
+        "equityChanges": [[format(multiple + debt, "f") for debt in debt_effects]
+                          for multiple in multiple_effects],
+        "target": solve_target(inputs, ebitda, base_net_debt, base_ev),
     }
 
 

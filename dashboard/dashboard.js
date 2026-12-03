@@ -8,10 +8,11 @@ const download = byId("download");
 const status = byId("status");
 const addAdjustment = byId("add-adjustment");
 const nativeDashboard = window.webkit?.messageHandlers?.dashboard;
-const inputs = ["sector", "ebitda", "grossDebt", "cash", "multipleStep", "debtStep"];
+const inputs = ["sector", "ebitda", "grossDebt", "cash", "multipleStep", "debtStep", "equityTarget"];
 let nextAdjustment = 0;
 let currentRequest;
 let lastScenario;
+let selectedCell = [2, 1];
 
 function addLine(name, amount) {
   const line = byId("adjustment-template").content.firstElementChild.cloneNode(true);
@@ -53,6 +54,43 @@ function numberText(value, minimumDecimals = 2) {
   return decimals ? `${grouped}.${decimals}` : grouped;
 }
 
+function changeText(value) {
+  if (Number(value) === 0) return "0.00 USDm";
+  const sign = value.startsWith("-") ? "" : "+";
+  return `${sign}${numberText(value)} USDm`;
+}
+
+function renderComparison(result, row, column) {
+  selectedCell = [row, column];
+  for (const button of grid.querySelectorAll("button")) {
+    const selected = Number(button.dataset.row) === row && Number(button.dataset.column) === column;
+    button.setAttribute("aria-pressed", String(selected));
+  }
+  const [multiple, ...values] = result.rows[row];
+  const debt = numberText(result.debts[column]);
+  byId("selected-scenario").textContent =
+    `${numberText(multiple)}× entry EV/EBITDA · ${debt} USDm net debt · ${numberText(values[column])} USDm equity`;
+  byId("multiple-effect").textContent = changeText(result.multipleEffects[row]);
+  byId("debt-effect").textContent = changeText(result.debtEffects[column]);
+  byId("equity-change").textContent = changeText(result.equityChanges[row][column]);
+  byId("comparison").hidden = false;
+}
+
+function renderTarget(target) {
+  byId("target").hidden = !target;
+  if (!target) return;
+  byId("target-values").hidden = Boolean(target.error);
+  if (target.error) {
+    byId("target-message").textContent = target.error;
+    return;
+  }
+  byId("target-message").textContent = target.positiveMultiple
+    ? "" : "The implied multiple is outside the positive range of the sensitivity grid.";
+  byId("target-multiple").textContent =
+    `${target.rounded ? "≈ " : ""}${numberText(target.multiple)}×`;
+  byId("target-net-debt").textContent = `${numberText(target.netDebt)} USDm`;
+}
+
 function render(result) {
   byId("benchmark").textContent = `${numberText(result.benchmark)}×`;
   byId("enterprise-value").textContent = numberText(result.enterpriseValue);
@@ -84,14 +122,23 @@ function render(result) {
     row.append(name);
     cells.forEach((value, columnIndex) => {
       const cell = row.insertCell();
-      cell.textContent = numberText(value);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "grid-cell";
+      button.dataset.row = rowIndex;
+      button.dataset.column = columnIndex;
+      button.textContent = numberText(value);
+      const base = rowIndex === 2 && columnIndex === 1;
+      button.setAttribute("aria-label",
+        `${base ? "Base scenario. " : ""}${name.textContent} entry multiple, ${numberText(result.debts[columnIndex])} USD million net debt, ${button.textContent} USD million equity`);
+      button.addEventListener("click", () => renderComparison(result, rowIndex, columnIndex));
+      cell.append(button);
       cell.dataset.band = spread ? Math.min(4, Math.floor(5 * (Number(value) - low) / spread)) : 2;
-      if (rowIndex === 2 && columnIndex === 1) {
-        cell.className = "base";
-        cell.setAttribute("aria-label", `Base scenario: ${cell.textContent} USD million`);
-      }
+      if (base) cell.className = "base";
     });
   });
+  renderComparison(result, ...selectedCell);
+  renderTarget(result.target);
 }
 
 async function submit(path, scenario, signal) {
@@ -130,6 +177,8 @@ async function refresh() {
   } catch (error) {
     if (signal.aborted) return;
     grid.replaceChildren();
+    byId("comparison").hidden = true;
+    byId("target").hidden = true;
     for (const id of ["benchmark", "enterprise-value", "net-debt", "equity-value"]) {
       byId(id).textContent = "—";
     }
@@ -140,8 +189,11 @@ async function refresh() {
 form.addEventListener("input", refresh);
 form.addEventListener("submit", (event) => event.preventDefault());
 form.addEventListener("reset", () => {
-  showExample();
-  window.setTimeout(refresh, 0);
+  window.setTimeout(() => {
+    selectedCell = [2, 1];
+    showExample();
+    refresh();
+  }, 0);
 });
 addAdjustment.addEventListener("click", () => {
   addLine(`Adjustment ${nextAdjustment + 1}`, "0").focus();

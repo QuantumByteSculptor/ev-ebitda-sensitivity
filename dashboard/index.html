@@ -62,6 +62,11 @@
             </div>
           </div>
         </fieldset>
+        <fieldset>
+          <legend>Reverse sensitivity</legend>
+          <label for="equityTarget">Illustrative equity amount <span>USDm</span></label>
+          <input id="equityTarget" type="number" step="any" value="150">
+        </fieldset>
         <button class="text-button reset" type="reset">Reset example</button>
       </form>
 
@@ -93,8 +98,26 @@
         </div>
         <div class="grid-note">
           <span><i></i>Base scenario</span>
+          <span>Select any cell to compare it with the base.</span>
           <span>Negative net debt represents net cash.</span>
         </div>
+        <section class="detail" id="comparison" aria-labelledby="comparison-title" hidden>
+          <h3 id="comparison-title">Change from base</h3>
+          <p id="selected-scenario" aria-live="polite"></p>
+          <dl class="detail-values">
+            <div><dt>Multiple effect</dt><dd id="multiple-effect"></dd></div>
+            <div><dt>Net debt effect</dt><dd id="debt-effect"></dd></div>
+            <div><dt>Total equity change</dt><dd id="equity-change"></dd></div>
+          </dl>
+        </section>
+        <section class="detail" id="target" aria-labelledby="target-title" hidden>
+          <h3 id="target-title">Inputs implied by the equity amount</h3>
+          <p id="target-message" role="status"></p>
+          <dl class="detail-values two" id="target-values">
+            <div><dt>Multiple at base net debt</dt><dd id="target-multiple"></dd></div>
+            <div><dt>Net debt at sector multiple</dt><dd id="target-net-debt"></dd></div>
+          </dl>
+        </section>
         <div class="method">
           <strong>Enterprise value − net debt = implied equity value</strong>
           <p>Enterprise value equals entry EV/EBITDA × target EBITDA. All outputs are illustrative.</p>

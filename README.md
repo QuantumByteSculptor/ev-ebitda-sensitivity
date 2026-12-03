@@ -110,8 +110,19 @@ python3 dashboard.py
 
 Open the printed local URL. The dashboard loads the worked example and lets
 you edit the EBITDA, net debt bridge, sector and scenario spacing, then download
-the resulting grid as CSV. It uses the same standard-library calculations as
-the CLI. Press Ctrl+C in the terminal to stop the server when launched this way.
+the resulting grid as CSV. Select a grid cell to see the separate effects of
+the multiple and net debt changes on equity relative to the base case. For
+example, 14.22× at USD 25m net debt gives USD 35m less equity than the base
+case, comprising USD 20m from the lower multiple and USD 15m from higher debt.
+
+Enter an illustrative equity amount to see the multiple implied at base net
+debt and the net debt implied at the sector multiple. In the worked example,
+USD 150m of equity implies 16.00× at base net debt or USD 12.20m of net debt
+at 16.22×. The dashboard marks multiples rounded to six decimal places and
+flags nonpositive multiples. Clear the equity amount to hide this analysis.
+The CSV continues to contain the sensitivity grid.
+
+Press Ctrl+C in the terminal to stop the server when launched this way.
 
 ## Research note
 
