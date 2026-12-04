@@ -72,7 +72,7 @@ class ResearchPaper(FPDF):
         self.ln(7)
         self.set_font("Paper Serif", size=12)
         self.cell(self.epw, 17, self.author, align="C", new_x="LMARGIN", new_y="NEXT")
-        self.set_font("Paper Serif", size=10)
+        self.set_font("Paper Serif", "U", 10)
         self.cell(self.epw, 15, repository.removeprefix("https://"), align="C",
                   link=repository, new_x="LMARGIN", new_y="NEXT")
         self.ln(11)
@@ -83,9 +83,10 @@ class ResearchPaper(FPDF):
         self.set_font("Paper Serif", "B", size)
         self.cell(self.epw, 17, text, new_x="LMARGIN", new_y="NEXT")
 
-    def paragraph(self, text, *, size=11, align="J"):
+    def paragraph(self, text, *, size=11, align="J", markdown=False):
         self.set_font("Paper Serif", size=size)
-        self.multi_cell(self.epw, 13.6, text, align=align, new_x="LMARGIN", new_y="NEXT")
+        self.multi_cell(self.epw, 13.6, text, align=align, markdown=markdown,
+                        new_x="LMARGIN", new_y="NEXT")
         self.ln(6)
 
     def caption(self, text):
@@ -109,7 +110,7 @@ class ResearchPaper(FPDF):
         self.ln(4)
 
     def source(self, label, url):
-        self.set_font("Paper Serif", size=10)
+        self.set_font("Paper Serif", "U", 10)
         self.multi_cell(self.epw, 13, label, link=url, new_x="LMARGIN", new_y="NEXT")
 
     def check_content_fits(self):

@@ -90,10 +90,11 @@ def write_paper(sectors, equal, stress, verified, grid_chart, boundary_chart):
     )
     note.heading("1. Data and methods")
     note.paragraph(
-        "The January 2026 NYU Stern US sector snapshot [1] supplies the EV/EBITDA inputs for "
+        f"The January 2026 [NYU Stern US sector snapshot]({SOURCE}) [1] supplies the EV/EBITDA inputs for "
         "positive-EBITDA firms: Advertising (12.00×), Machinery (16.22×) and Software "
         "(System & Application, 24.48×). Machinery centers the main experiment. "
-        "All target inputs and debt adjustments are illustrative."
+        "All target inputs and debt adjustments are illustrative.",
+        markdown=True,
     )
     note.paragraph(
         "Let B denote target EBITDA, m the entry multiple and D net debt, all monetary amounts in USDm. "
@@ -155,9 +156,12 @@ def write_paper(sectors, equal, stress, verified, grid_chart, boundary_chart):
     )
     note.heading("References and reproducibility")
     note.paragraph(
-        "Run python3 -m unittest -v and python3 research/replicate.py from the repository root. "
-        "To regenerate the note, install research/requirements.txt and run python3 research/build.py.",
+        f"Run python3 -m unittest -v and python3 [research/replicate.py]({REPO}/blob/main/research/replicate.py) "
+        f"from the [repository root]({REPO}). To regenerate the note, install "
+        f"[research/requirements.txt]({REPO}/blob/main/research/requirements.txt) and run python3 "
+        f"[research/build.py]({REPO}/blob/main/research/build.py).",
         size=10,
+        markdown=True,
     )
     note.source("[1] Aswath Damodaran, NYU Stern — Enterprise Value Multiples by Sector (US), January 2026", SOURCE)
     note.source("[2] EV/EBITDA sensitivity — source record, scenario code and replication commands", REPO)
