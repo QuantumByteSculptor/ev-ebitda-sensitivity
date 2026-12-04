@@ -81,14 +81,6 @@ The replication checks **405 cells across 27 scenarios** with independent ration
 
 ```sh
 python3 -m unittest -v
-python3 research/replicate.py
-```
-
-To rebuild the figures and the PDF, install the separate research dependencies.
-
-```sh
-python3 -m pip install -r research/requirements.txt
-python3 research/build.py
 ```
 
 ## License
