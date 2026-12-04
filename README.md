@@ -57,7 +57,7 @@ The default **16.22×** comes from the **January 2026** snapshot of Aswath Damod
 
 ## Reproduce the Machinery case
 
-All monetary inputs and outputs are in USD millions. Supply positive EBITDA and nonnegative gross debt and cash. Repeat `--adjustment NAME=AMOUNT` to add signed items to the bridge. Use `--sector 'NAME=MULTIPLE'` to select a documented benchmark.
+All monetary inputs and outputs are in USD millions. Supply positive EBITDA and nonnegative gross debt and cash. Repeat `--adjustment NAME=AMOUNT` to add signed items to the bridge. Use `--sector 'Software (System & Application)'` to select a benchmark from the snapshot by name. The CLI also accepts `--sector 'NAME=MULTIPLE'` and labels the multiple as user-supplied when the pair differs from the snapshot.
 
 ```sh
 python3 sensitivity.py --ebitda 10 --gross-debt 30 --cash 22 \

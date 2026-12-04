@@ -6,7 +6,12 @@ from decimal import Decimal, DecimalException
 from pathlib import Path
 
 
-DEFAULT_SECTOR = ("Machinery", Decimal("16.22"))
+SECTORS = {
+    "Machinery": Decimal("16.22"),
+    "Software (System & Application)": Decimal("24.48"),
+    "Advertising": Decimal("12.00"),
+}
+DEFAULT_SECTOR = ("Machinery", SECTORS["Machinery"])
 SNAPSHOT_DATE = "January 2026"
 SOURCE_URL = "https://pages.stern.nyu.edu/adamodar/New_Home_Page/datafile/vebitda.html"
 
@@ -64,12 +69,19 @@ def adjustment_input(value):
 
 def sector_input(value):
     name, separator, multiple = value.partition("=")
-    if not separator or not name.strip() or not name.isprintable():
-        raise argparse.ArgumentTypeError("expected a single-line NAME=MULTIPLE")
+    if not name.strip() or not name.isprintable():
+        raise argparse.ArgumentTypeError("expected a sector name or NAME=MULTIPLE")
+    name = name.strip()
+    if not separator:
+        if name not in SECTORS:
+            raise argparse.ArgumentTypeError(
+                f"unknown snapshot sector {name!r}. Use NAME=MULTIPLE to supply a custom multiple"
+            )
+        return name, SECTORS[name]
     benchmark = decimal_input(multiple)
     if benchmark <= 0:
         raise argparse.ArgumentTypeError("the sector multiple must be positive")
-    return name.strip(), benchmark
+    return name, benchmark
 
 
 def print_table(header, rows):
@@ -90,9 +102,9 @@ def main(argv=None):
                         default=[], metavar="NAME=AMOUNT",
                         help="illustrative signed adjustment in USD millions, repeatable")
     parser.add_argument("--sector", type=sector_input, default=DEFAULT_SECTOR,
-                        metavar="NAME=MULTIPLE",
-                        help="sector row and positive-EBITDA US multiple from the January 2026 snapshot "
-                             "(default: Machinery=16.22)")
+                        metavar="NAME[=MULTIPLE]",
+                        help=f"snapshot sector ({', '.join(SECTORS)}) or NAME=MULTIPLE "
+                             f"(default: {DEFAULT_SECTOR[0]}={DEFAULT_SECTOR[1]:f})")
     parser.add_argument("--multiple-step", type=decimal_input, default=Decimal("1"),
                         help="spacing for two rows on each side of the benchmark (default: 1)")
     parser.add_argument("--debt-step", type=decimal_input, default=Decimal("15"),
@@ -130,9 +142,12 @@ def main(argv=None):
         except OSError as error:
             parser.exit(1, f"Could not write CSV: {error}\n")
 
-    print(f"Sector benchmark: {benchmark:f}x EV/EBITDA, US {sector} (positive-EBITDA firms)")
-    print(f"Source: Aswath Damodaran, NYU Stern, {SNAPSHOT_DATE} snapshot")
-    print(SOURCE_URL)
+    if SECTORS.get(sector) == benchmark:
+        print(f"Sector benchmark: {benchmark:f}x EV/EBITDA, US {sector} (positive-EBITDA firms)")
+        print(f"Source: Aswath Damodaran, NYU Stern, {SNAPSHOT_DATE} snapshot")
+        print(SOURCE_URL)
+    else:
+        print(f"User-supplied entry multiple: {benchmark:f}x EV/EBITDA ({sector})")
     print(f"Target EBITDA (illustrative): {args.ebitda:f} USDm")
     print("\nNet debt bridge (USDm)")
     print(f"  Gross debt (illustrative): {args.gross_debt:+f}")

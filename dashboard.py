@@ -10,6 +10,7 @@ from pathlib import Path
 
 from sensitivity import (
     DEFAULT_SECTOR,
+    SECTORS,
     SNAPSHOT_DATE,
     SOURCE_URL,
     calculate_net_debt,
@@ -20,11 +21,6 @@ from sensitivity import (
 
 
 ASSETS = Path(__file__).with_name("dashboard")
-SECTORS = {
-    DEFAULT_SECTOR[0]: DEFAULT_SECTOR[1],
-    "Software (System & Application)": Decimal("24.48"),
-    "Advertising": Decimal("12.00"),
-}
 FILES = {
     "/": ("index.html", "text/html"),
     "/dashboard.css": ("dashboard.css", "text/css"),
