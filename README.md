@@ -2,7 +2,7 @@
 
 An acquisition dashboard and Python CLI for exploring how the entry multiple and net debt affect implied equity value. In the illustrative **US Machinery** case, **16.22×** EBITDA of **$10m** gives **$162.20m** of enterprise value and **$152.20m** of implied equity value after **$10m** of net debt.
 
-[Run locally](#run-locally) · [Watch the demo](#dashboard-demo) · [Research note (PDF)](research/ev-ebitda-sensitivity.pdf) · [Benchmark data](data/benchmarks.md)
+[Run locally](#run-locally) · [Watch the demo](#dashboard-demo) · [Research note (PDF)](research/ev-ebitda-sensitivity.pdf) · [Benchmark data](data/benchmarks.md) · [MIT license](LICENSE)
 
 ![US Machinery acquisition sensitivity. The grid crosses entry multiples from 14.22× to 18.22× with net debt of −$5m, $10m, or $25m. The highlighted base case at 16.22× and $10m in net debt gives $152.20m in implied equity value.](demo/machinery-sensitivity.png)
 
@@ -90,3 +90,7 @@ To rebuild the figures and the PDF, install the separate research dependencies.
 python3 -m pip install -r research/requirements.txt
 python3 research/build.py
 ```
+
+## License
+
+[MIT](LICENSE)
